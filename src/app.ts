@@ -6,6 +6,7 @@ import { allowedOrigins, env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import authRoutes from "./routes/auth.routes.js";
 import businessAccountRoutes from "./routes/business-account.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
 import { errorHandler, notFoundHandler } from "./middlewares/error-handler.js";
 import { AppError } from "./utils/app-error.js";
 
@@ -37,7 +38,7 @@ app.use(enforceOrigin);
 app.use(cors({
   origin: (origin, callback) => callback(null, !origin || allowedOrigins.has(origin)),
   credentials: true,
-  methods: ["GET", "POST", "OPTIONS"],
+  methods: ["GET", "POST", "PATCH", "OPTIONS"],
   allowedHeaders: ["Content-Type"],
   maxAge: 600,
 }));
@@ -60,6 +61,7 @@ app.get("/api/health", (_req, res) => {
 });
 app.use("/api", authRoutes);
 app.use("/api", businessAccountRoutes);
+app.use("/api", adminRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 

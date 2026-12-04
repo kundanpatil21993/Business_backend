@@ -4,6 +4,7 @@ import { clearAuthCookie, setAuthCookie } from "../utils/auth.js";
 import {
   loginWithOtp,
   loginWithPassword,
+  loginAsBusinessAdmin,
   registerBusinessAccount,
   sendRegistrationOtp,
   sendAuthenticationOtp,
@@ -11,6 +12,13 @@ import {
 
 export const passwordLogin: RequestHandler = asyncHandler(async (req, res) => {
   const result = await loginWithPassword(req.body.email, req.body.password);
+  setAuthCookie(res, result.token);
+  res.setHeader("Cache-Control", "no-store");
+  res.status(200).json({ success: true, user: result.user });
+});
+
+export const adminLogin: RequestHandler = asyncHandler(async (req, res) => {
+  const result = await loginAsBusinessAdmin(req.body.email, req.body.password);
   setAuthCookie(res, result.token);
   res.setHeader("Cache-Control", "no-store");
   res.status(200).json({ success: true, user: result.user });

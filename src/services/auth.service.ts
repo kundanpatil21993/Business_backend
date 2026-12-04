@@ -91,6 +91,32 @@ export async function loginWithPassword(email: string, password: string) {
   };
 }
 
+export async function loginAsBusinessAdmin(email: string, password: string) {
+  const normalizedEmail = normalizeEmail(email);
+  const user = await BusinessUserModel.findOne({ email: normalizedEmail })
+    .select("+passwordHash")
+    .exec();
+
+  if (
+    !user ||
+    !user.isActive ||
+    user.role !== "ADMIN" ||
+    !(await bcrypt.compare(password, user.passwordHash))
+  ) {
+    throw new AppError(invalidCredentialsMessage, 401);
+  }
+
+  if (!user.emailVerified) {
+    throw new AppError("Admin email verification is required.", 403);
+  }
+
+  logger.info({ userId: user.id }, "Business admin signed in");
+  return {
+    token: issueAuthToken(user.id, user.tokenVersion),
+    user: toAuthenticatedUser(user),
+  };
+}
+
 export async function sendAuthenticationOtp(email: string) {
   const normalizedEmail = normalizeEmail(email);
   assertEmailDeliveryConfigured();

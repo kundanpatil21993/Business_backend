@@ -35,6 +35,8 @@ interface BusinessUserFields {
   emailVerified: boolean;
   tokenVersion: number;
   businessAccount?: BusinessAccountFields;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 const businessAddressSchema = new Schema<BusinessAddressFields>(

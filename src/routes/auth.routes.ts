@@ -2,7 +2,7 @@ import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { env } from "../config/env.js";
-import { currentUser, logout, otpLogin, passwordLogin, register, sendOtp } from "../controllers/auth.controller.js";
+import { adminLogin, currentUser, logout, otpLogin, passwordLogin, register, sendOtp } from "../controllers/auth.controller.js";
 import { requireAuth } from "../middlewares/auth.js";
 import { validateBody } from "../middlewares/validate.js";
 
@@ -71,6 +71,7 @@ const otpRateLimit = rateLimit({
 });
 
 router.post("/auth/business/login", loginRateLimit, validateBody(passwordLoginSchema), passwordLogin);
+router.post("/auth/admin/login", loginRateLimit, validateBody(passwordLoginSchema), adminLogin);
 router.post("/auth/send-otp", otpRateLimit, validateBody(sendOtpSchema), sendOtp);
 router.post("/auth/business/register", otpRateLimit, validateBody(registrationSchema), register);
 router.post("/auth/business/verify-otp", loginRateLimit, validateBody(otpLoginSchema), otpLogin);
