@@ -4,6 +4,7 @@ const { model, models, Schema } = mongoose;
 
 interface BusinessAuthOtpFields {
   email: string;
+  purpose: "AUTHENTICATION" | "EMAIL_VERIFICATION";
   otpHash: string;
   attempts: number;
   resendCount: number;
@@ -14,6 +15,7 @@ interface BusinessAuthOtpFields {
 const businessAuthOtpSchema = new Schema<BusinessAuthOtpFields>(
   {
     email: { type: String, required: true, trim: true, lowercase: true, maxlength: 254 },
+    purpose: { type: String, enum: ["AUTHENTICATION", "EMAIL_VERIFICATION"], default: "AUTHENTICATION", required: true },
     otpHash: { type: String, required: true, select: false },
     attempts: { type: Number, default: 0, min: 0, required: true },
     resendCount: { type: Number, default: 1, min: 1, required: true },

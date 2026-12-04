@@ -5,6 +5,7 @@ import helmet from "helmet";
 import { allowedOrigins, env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import authRoutes from "./routes/auth.routes.js";
+import businessAccountRoutes from "./routes/business-account.routes.js";
 import { errorHandler, notFoundHandler } from "./middlewares/error-handler.js";
 import { AppError } from "./utils/app-error.js";
 
@@ -58,6 +59,7 @@ app.get("/api/health", (_req, res) => {
   res.status(200).json({ status: "ok" });
 });
 app.use("/api", authRoutes);
+app.use("/api", businessAccountRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 

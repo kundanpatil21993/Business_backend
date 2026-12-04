@@ -19,14 +19,16 @@ Set `TRUST_PROXY` to the exact number of trusted reverse-proxy hops in deploymen
 All paths are prefixed with `/api`.
 
 - `POST /auth/business/login` — email and password sign-in.
-- `POST /auth/send-otp` — send an authentication code; response does not disclose whether the email has an account.
+- `POST /auth/send-otp` — send an authentication or registration verification code.
+- `POST /auth/business/register` — verify a six-digit email code, create an active business user and organisation, and sign in.
 - `POST /auth/business/verify-otp` — verify a six-digit sign-in code.
 - `GET /auth/me` — return the user for a valid session cookie.
+- `GET /business-accounts/me` — return the signed-in user's business memberships.
 - `POST /auth/logout` — clear the session cookie.
 
 Successful sign-in sets an HttpOnly, SameSite=Lax cookie. Production cookies are Secure and the server rejects non-HTTPS requests. API origins are allowlisted, auth requests are rate-limited, request bodies are schema-validated, and unexpected errors are not returned to clients.
 
-This initial slice intentionally does not implement business registration, password recovery, account membership, or admin APIs. Users must be provisioned by a trusted workflow before they can sign in; those flows should be implemented against this business database, not retail endpoints.
+New registrations are email-verified and activated immediately with an approved owner account. The initial owner account is stored in the user's document so registration does not depend on multi-document transactions. Password recovery, invitations, and admin APIs are not implemented yet.
 
 The default rate limiter stores counters in process memory. Use a shared rate-limit store before running multiple API instances.
 

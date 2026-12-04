@@ -4,6 +4,8 @@ import { clearAuthCookie, setAuthCookie } from "../utils/auth.js";
 import {
   loginWithOtp,
   loginWithPassword,
+  registerBusinessAccount,
+  sendRegistrationOtp,
   sendAuthenticationOtp,
 } from "../services/auth.service.js";
 
@@ -15,9 +17,18 @@ export const passwordLogin: RequestHandler = asyncHandler(async (req, res) => {
 });
 
 export const sendOtp: RequestHandler = asyncHandler(async (req, res) => {
-  const result = await sendAuthenticationOtp(req.body.email);
+  const result = req.body.purpose === "EMAIL_VERIFICATION"
+    ? await sendRegistrationOtp(req.body.email)
+    : await sendAuthenticationOtp(req.body.email);
   res.setHeader("Cache-Control", "no-store");
   res.status(200).json({ success: true, message: result.message });
+});
+
+export const register: RequestHandler = asyncHandler(async (req, res) => {
+  const result = await registerBusinessAccount(req.body);
+  setAuthCookie(res, result.token);
+  res.setHeader("Cache-Control", "no-store");
+  res.status(201).json({ success: true, user: result.user });
 });
 
 export const otpLogin: RequestHandler = asyncHandler(async (req, res) => {
